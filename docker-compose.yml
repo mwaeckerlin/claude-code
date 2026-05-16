@@ -1,0 +1,119 @@
+services:
+  claude-code-gateway:
+    image: mwaeckerlin/claude-code:gateway
+    build:
+      context: .
+      dockerfile: Dockerfile.gateway
+    depends_on:
+      claude-code-sandbox:
+        condition: service_healthy
+      allow-write-access:
+        condition: service_started
+    environment:
+      CLAUDE_SANDBOX_SSH_PRIVATE_KEY:
+      OVERWRITE_CONFIG:
+      CLAUDE_PERMISSION_MODE:
+      CLAUDE_DEFAULT_MODEL:
+      ANTHROPIC_API_KEY:
+      CLAUDE_CODE_OAUTH_TOKEN:
+      CLAUDE_CODE_USE_BEDROCK:
+      CLAUDE_CODE_USE_VERTEX:
+      AWS_REGION:
+      GOOGLE_CLOUD_PROJECT:
+      MCP_GITHUB_URL: http://mcp-github:4000
+      DOCKER_HOST: tcp://claude-code-dind:2375
+      CLAUDE_SETTINGS_JSON:
+      CLAUDE_MCP_JSON:
+      CLAUDE_APPEND_SYSTEM_PROMPT:
+    volumes:
+      - claude-code-home:/opt/data
+      - claude-code-workspace:/workspace
+    working_dir: /workspace
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    networks:
+      - gateway-sandbox
+      - dashboard-gateway
+
+  claude-code-dashboard:
+    image: mwaeckerlin/claude-code:dashboard
+    build:
+      context: .
+      dockerfile: Dockerfile.dashboard
+    depends_on:
+      claude-code-gateway:
+        condition: service_healthy
+    ports:
+      - "9119:9119"
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    networks:
+      - dashboard-gateway
+
+  claude-code-sandbox:
+    image: mwaeckerlin/claude-code:sandbox
+    build:
+      context: .
+      dockerfile: Dockerfile.sandbox
+    environment:
+      CLAUDE_SANDBOX_SSH_PUBLIC_KEY:
+      DOCKER_HOST: tcp://claude-code-dind:2375
+      MCP_GITHUB_URL: http://mcp-github:4000
+    volumes:
+      - claude-code-workspace:/home/somebody
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
+    depends_on:
+      claude-code-dind:
+        condition: service_started
+      mcp-github:
+        condition: service_started
+    restart: unless-stopped
+    networks:
+      - gateway-sandbox
+      - sandbox-dind
+      - sandbox-mcp-github
+
+  claude-code-dind:
+    image: docker:dind
+    privileged: true
+    environment:
+      DOCKER_TLS_CERTDIR: ""
+    volumes:
+      - claude-code-docker:/var/lib/docker
+    restart: unless-stopped
+    networks:
+      - sandbox-dind
+
+  mcp-github:
+    image: mwaeckerlin/mcp-github
+    environment:
+      GITHUB_TOKEN:
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - sandbox-mcp-github
+
+  allow-write-access:
+    image: mwaeckerlin/allow-write-access
+    environment:
+      ALLOW_USER: "chown -R 1000:1000"
+    volumes:
+      - claude-code-home:/app
+
+networks:
+  gateway-sandbox:
+  dashboard-gateway:
+  sandbox-dind:
+  sandbox-mcp-github:
+
+volumes:
+  claude-code-home:
+  claude-code-workspace:
+  claude-code-docker:

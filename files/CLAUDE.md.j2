@@ -1,0 +1,10 @@
+# Claude Code Secure Container
+
+This gateway runs Claude Code in `/workspace` and keeps tool-side secrets in the
+gateway container. Use the SSH sandbox at `{{ SANDBOX_USER }}@{{ SANDBOX_HOST }}`
+for shell execution and Docker-enabled build steps.
+
+- Project workspace: `{{ WORKSPACE_HOME }}`
+- MCP GitHub server: use `MCP_GITHUB_URL`
+- Prefer the `claude-secure` wrapper so Claude Code always loads the rendered
+  settings and `.mcp.json` for this deployment.

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420">
+  <rect width="960" height="420" fill="#0f172a"/>
+  <rect x="40" y="40" width="220" height="110" rx="16" fill="#1d4ed8"/>
+  <text x="150" y="90" fill="#fff" font-family="Arial" font-size="28" text-anchor="middle">Gateway</text>
+  <text x="150" y="122" fill="#dbeafe" font-family="Arial" font-size="18" text-anchor="middle">Claude Code + config</text>
+  <rect x="370" y="40" width="220" height="110" rx="16" fill="#0f766e"/>
+  <text x="480" y="90" fill="#fff" font-family="Arial" font-size="28" text-anchor="middle">Sandbox</text>
+  <text x="480" y="122" fill="#ccfbf1" font-family="Arial" font-size="18" text-anchor="middle">SSH + tools + skills</text>
+  <rect x="700" y="40" width="220" height="110" rx="16" fill="#7c3aed"/>
+  <text x="810" y="90" fill="#fff" font-family="Arial" font-size="28" text-anchor="middle">Dashboard</text>
+  <text x="810" y="122" fill="#ede9fe" font-family="Arial" font-size="18" text-anchor="middle">Port 9119</text>
+  <rect x="205" y="260" width="220" height="110" rx="16" fill="#be123c"/>
+  <text x="315" y="310" fill="#fff" font-family="Arial" font-size="28" text-anchor="middle">MCP GitHub</text>
+  <text x="315" y="342" fill="#ffe4e6" font-family="Arial" font-size="18" text-anchor="middle">Token isolated</text>
+  <rect x="535" y="260" width="220" height="110" rx="16" fill="#92400e"/>
+  <text x="645" y="310" fill="#fff" font-family="Arial" font-size="28" text-anchor="middle">DinD</text>
+  <text x="645" y="342" fill="#ffedd5" font-family="Arial" font-size="18" text-anchor="middle">Docker builds</text>
+  <path d="M260 95H370" stroke="#93c5fd" stroke-width="6" marker-end="url(#arrow)"/>
+  <path d="M590 95H700" stroke="#c4b5fd" stroke-width="6" marker-end="url(#arrow)"/>
+  <path d="M315 260V170" stroke="#fda4af" stroke-width="6" marker-end="url(#arrow)"/>
+  <path d="M645 260V170" stroke="#fdba74" stroke-width="6" marker-end="url(#arrow)"/>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <polygon points="0 0, 10 3, 0 6" fill="#e2e8f0"/>
+    </marker>
+  </defs>
+</svg>

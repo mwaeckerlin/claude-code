@@ -1,0 +1,30 @@
+FROM mwaeckerlin/mcp-github AS mcp_github_skills
+
+FROM node:22-bookworm-slim AS build
+ARG CLAUDE_CODE_VERSION=2.1.143
+ENV CLAUDE_HOME=/opt/data
+ENV WORKSPACE_HOME=/workspace
+USER root
+COPY vendor/claude-code/ /tmp/claude-code/
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends openssh-client python3 ca-certificates git \
+  && test -f "/tmp/claude-code/anthropic-ai-claude-code-${CLAUDE_CODE_VERSION}.tgz" \
+  && test -f "/tmp/claude-code/anthropic-ai-claude-code-linux-x64-${CLAUDE_CODE_VERSION}.tgz" \
+  && npm install -g \
+    "/tmp/claude-code/anthropic-ai-claude-code-linux-x64-${CLAUDE_CODE_VERSION}.tgz" \
+    "/tmp/claude-code/anthropic-ai-claude-code-${CLAUDE_CODE_VERSION}.tgz" \
+  && rm -rf /var/lib/apt/lists/*
+RUN mkdir -p /opt/claude-code/skills /opt/data /workspace
+COPY files/SKILL.md /opt/claude-code/skills/ssh-sandbox/SKILL.md
+COPY --from=mcp_github_skills /app/skills/mcp-github /opt/claude-code/skills/mcp-github
+COPY files/settings.json.j2 /settings.json.j2.default
+COPY files/mcp.json.j2 /mcp.json.j2.default
+COPY files/CLAUDE.md.j2 /CLAUDE.md.j2.default
+COPY files/render-config.py /render-config.py
+COPY --chmod=0755 files/gateway-entrypoint.sh /entrypoint.sh
+HEALTHCHECK --interval=30s --timeout=10s --start-period=20s --retries=60 \
+  CMD claude --version >/dev/null 2>&1 || exit 1
+ENTRYPOINT ["/entrypoint.sh"]
+CMD ["tail", "-f", "/dev/null"]
+
+FROM build

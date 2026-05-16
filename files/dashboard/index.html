@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Claude Code Secure Container</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: Inter, system-ui, sans-serif;
+        background: #0f172a;
+        color: #e2e8f0;
+      }
+      body {
+        margin: 0;
+        padding: 3rem;
+        background: linear-gradient(180deg, #111827 0%, #020617 100%);
+      }
+      main {
+        max-width: 68rem;
+        margin: 0 auto;
+        display: grid;
+        gap: 1.5rem;
+      }
+      section {
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        box-shadow: 0 20px 45px rgba(15, 23, 42, 0.35);
+      }
+      h1, h2 { margin-top: 0; }
+      code {
+        background: rgba(15, 23, 42, 0.9);
+        border-radius: 0.4rem;
+        padding: 0.15rem 0.35rem;
+      }
+      ul { padding-left: 1.25rem; }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+        gap: 1rem;
+      }
+      .badge {
+        display: inline-block;
+        margin-right: 0.5rem;
+        margin-bottom: 0.5rem;
+        padding: 0.3rem 0.65rem;
+        border-radius: 999px;
+        background: #1d4ed8;
+        color: #eff6ff;
+        font-size: 0.9rem;
+      }
+      a { color: #93c5fd; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section>
+        <h1>Claude Code Secure Container</h1>
+        <p>Gateway + dashboard + SSH sandbox + Docker-in-Docker + MCP GitHub, following the mandatory Hermes/OpenClaw template structure.</p>
+        <div>
+          <span class="badge">Claude Code</span>
+          <span class="badge">Remote Control</span>
+          <span class="badge">SSH Sandbox</span>
+          <span class="badge">MCP GitHub</span>
+        </div>
+      </section>
+      <section class="grid">
+        <div>
+          <h2>Start Claude Code</h2>
+          <p><code>docker compose exec claude-code-gateway claude-secure</code></p>
+        </div>
+        <div>
+          <h2>Start Remote Control</h2>
+          <p><code>docker compose exec claude-code-gateway claude-secure remote-control --sandbox</code></p>
+        </div>
+        <div>
+          <h2>Sandbox shell</h2>
+          <p><code>ssh somebody@claude-code-sandbox</code></p>
+        </div>
+      </section>
+      <section>
+        <h2>What this template provides</h2>
+        <ul>
+          <li>Separated gateway and SSH sandbox containers</li>
+          <li>Rendered Claude Code settings and project MCP configuration</li>
+          <li>GitHub MCP sidecar without copying the token into the sandbox</li>
+          <li>Docker-in-Docker service for containerized build/test workflows</li>
+          <li>Remote Control and Agent SDK compatible Claude Code installation</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Documentation</h2>
+        <p>See the repository <a href="https://github.com/mwaeckerlin/claude-code">README</a> for the full architecture, configuration reference, and production checklist.</p>
+      </section>
+    </main>
+  </body>
+</html>
