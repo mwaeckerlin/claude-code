@@ -1,0 +1,15 @@
+{
+  "name": "@mwaeckerlin/claude-code",
+  "version": "1.0.0",
+  "description": "Secure sandboxed Claude Code gateway with isolated SSH sandbox, Docker-in-Docker, Remote Control, and MCP GitHub integration",
+  "scripts": {
+    "prepare:claude-code": "mkdir -p vendor/claude-code && cd vendor/claude-code && npm pack @anthropic-ai/claude-code@2.1.143 && npm pack @anthropic-ai/claude-code-linux-x64@2.1.143",
+    "build": "npm run prepare:claude-code && docker compose build",
+    "build:doc": "plantuml -tsvg -o doc README.md",
+    "start": "npm run prepare:claude-code && docker compose up --build --force-recreate --remove-orphans",
+    "start:daemon": "npm run prepare:claude-code && docker compose up -d --build --force-recreate --remove-orphans",
+    "start:dev": "npm run prepare:claude-code && docker compose up --build --force-recreate --remove-orphans",
+    "stop": "docker compose down",
+    "test": "python3 -m unittest discover -s tests -v"
+  }
+}
