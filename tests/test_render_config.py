@@ -44,6 +44,16 @@ class RenderConfigTests(unittest.TestCase):
         self.assertEqual(rendered["defaultMode"], "plan")
         self.assertEqual(rendered["permissions"]["allow"], ["Read"])
 
+    def test_settings_multiline_allow_rules_support_secret_style_newlines(self):
+        rendered = json.loads(
+            self.render(
+                SETTINGS_TEMPLATE,
+                CLAUDE_ALLOW_RULES="Bash(ls *)\\nBash(cat /tmp/example)",
+            )
+        )
+        self.assertIn("Bash(ls *)", rendered["permissions"]["allow"])
+        self.assertIn("Bash(cat /tmp/example)", rendered["permissions"]["allow"])
+
     def test_mcp_render_uses_configured_url(self):
         rendered = json.loads(self.render(MCP_TEMPLATE, MCP_GITHUB_URL="http://example.invalid:4000"))
         self.assertEqual(rendered["mcpServers"]["github"]["url"], "http://example.invalid:4000")
@@ -57,6 +67,14 @@ class RenderConfigTests(unittest.TestCase):
         )
         self.assertIn("runner@sandbox-host", rendered)
         self.assertIn("/worktrees/project", rendered)
+
+    def test_claude_md_appends_extra_system_prompt(self):
+        rendered = self.render(
+            CLAUDE_TEMPLATE,
+            CLAUDE_APPEND_SYSTEM_PROMPT="Follow deployment policy.\\nNever read secrets.",
+        )
+        self.assertIn("Follow deployment policy.", rendered)
+        self.assertIn("Never read secrets.", rendered)
 
 
 if __name__ == "__main__":

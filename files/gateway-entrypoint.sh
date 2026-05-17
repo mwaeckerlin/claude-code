@@ -77,19 +77,19 @@ python3 "$RENDER_CONFIG_BIN" "$CLAUDE_TEMPLATE_PATH" "$CLAUDE_HOME/CLAUDE.md.ren
 
 echo "==== Configuring Claude Code ===="
 _overwrite_config="${OVERWRITE_CONFIG:-true}"
-if [ "$_overwrite_config" = "true" ] || [ "$_overwrite_config" = "1" ] || [ "$_overwrite_config" = "yes" ] || [ ! -e "$CLAUDE_HOME/.claude/settings.json" ]; then
+if [ "$_overwrite_config" = "true" ] || [ "$_overwrite_config" = "1" ] || [ "$_overwrite_config" = "yes" ] || [ "$_overwrite_config" = "on" ] || [ ! -e "$CLAUDE_HOME/.claude/settings.json" ]; then
   cp "$CLAUDE_HOME/.claude/settings.json.rendered" "$CLAUDE_HOME/.claude/settings.json"
   echo "settings.json written"
 else
   echo "settings.json preserved (OVERWRITE_CONFIG=false)"
 fi
-if [ "$_overwrite_config" = "true" ] || [ "$_overwrite_config" = "1" ] || [ "$_overwrite_config" = "yes" ] || [ ! -e "$CLAUDE_HOME/.mcp.json" ]; then
+if [ "$_overwrite_config" = "true" ] || [ "$_overwrite_config" = "1" ] || [ "$_overwrite_config" = "yes" ] || [ "$_overwrite_config" = "on" ] || [ ! -e "$CLAUDE_HOME/.mcp.json" ]; then
   cp "$CLAUDE_HOME/.mcp.json.rendered" "$CLAUDE_HOME/.mcp.json"
   echo ".mcp.json written"
 else
   echo ".mcp.json preserved (OVERWRITE_CONFIG=false)"
 fi
-if [ "$_overwrite_config" = "true" ] || [ "$_overwrite_config" = "1" ] || [ "$_overwrite_config" = "yes" ] || [ ! -e "$CLAUDE_HOME/CLAUDE.md" ]; then
+if [ "$_overwrite_config" = "true" ] || [ "$_overwrite_config" = "1" ] || [ "$_overwrite_config" = "yes" ] || [ "$_overwrite_config" = "on" ] || [ ! -e "$CLAUDE_HOME/CLAUDE.md" ]; then
   cp "$CLAUDE_HOME/CLAUDE.md.rendered" "$CLAUDE_HOME/CLAUDE.md"
   echo "CLAUDE.md written"
 else
@@ -99,11 +99,29 @@ fi
 cat > "$CLAUDE_SECURE_WRAPPER_PATH" <<EOF_WRAPPER
 #!/bin/sh
 cd "${WORKSPACE_HOME}"
-exec claude \
-  --settings "${CLAUDE_HOME}/.claude/settings.json" \
-  --mcp-config "${CLAUDE_HOME}/.mcp.json" \
-  --append-system-prompt-file "${CLAUDE_HOME}/CLAUDE.md" \
-  "\$@"
+_has_model=false
+for _arg in "\$@"; do
+  case "\$_arg" in
+    --model|--model=*|-m)
+      _has_model=true
+      break
+      ;;
+  esac
+done
+if [ -n "\${CLAUDE_DEFAULT_MODEL:-}" ] && [ "\$_has_model" != "true" ]; then
+  exec claude \
+    --model "\${CLAUDE_DEFAULT_MODEL}" \
+    --settings "${CLAUDE_HOME}/.claude/settings.json" \
+    --mcp-config "${CLAUDE_HOME}/.mcp.json" \
+    --append-system-prompt-file "${CLAUDE_HOME}/CLAUDE.md" \
+    "\$@"
+else
+  exec claude \
+    --settings "${CLAUDE_HOME}/.claude/settings.json" \
+    --mcp-config "${CLAUDE_HOME}/.mcp.json" \
+    --append-system-prompt-file "${CLAUDE_HOME}/CLAUDE.md" \
+    "\$@"
+fi
 EOF_WRAPPER
 chmod 755 "$CLAUDE_SECURE_WRAPPER_PATH"
 

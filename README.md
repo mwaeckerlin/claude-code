@@ -109,7 +109,7 @@ variable. For example, `claude_sandbox_ssh_private_key` becomes `CLAUDE_SANDBOX_
 - `CLAUDE_SANDBOX_SSH_PUBLIC_KEY` — required, installed as `authorized_keys` in the sandbox.
 - `OVERWRITE_CONFIG` — defaults to `true`; when `false`, preserves existing rendered files.
 - `CLAUDE_PERMISSION_MODE` — defaults to `acceptEdits`.
-- `CLAUDE_DEFAULT_MODEL` — optional default model for wrapper usage and documentation.
+- `CLAUDE_DEFAULT_MODEL` — optional default model injected by `claude-secure` unless you pass `--model` explicitly.
 
 ### Authentication
 
@@ -131,7 +131,7 @@ access token stays only in the `mcp-github` sidecar.
 - `CLAUDE_MCP_JSON` — replace the rendered `.mcp.json` entirely.
 - `CLAUDE_ALLOW_RULES` — append newline-delimited permission allow rules.
 - `CLAUDE_DENY_RULES` — append newline-delimited permission deny rules.
-- `CLAUDE_APPEND_SYSTEM_PROMPT` — reserved for wrapper-level prompt additions.
+- `CLAUDE_APPEND_SYSTEM_PROMPT` — append extra system prompt text to the rendered `CLAUDE.md`.
 
 ### Config Persistence
 

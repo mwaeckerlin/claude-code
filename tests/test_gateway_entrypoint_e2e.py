@@ -16,8 +16,12 @@ class GatewayEntrypointE2ETests(unittest.TestCase):
         self.home = self.tmpdir / "data"
         self.workspace = self.tmpdir / "workspace"
         self.bin_dir = self.tmpdir / "bin"
+        self.args_file = self.tmpdir / "claude-args.txt"
         self.bin_dir.mkdir()
-        (self.bin_dir / "claude").write_text("#!/bin/sh\necho claude mock\n")
+        (self.bin_dir / "claude").write_text(
+            "#!/bin/sh\n"
+            "printf '%s\\n' \"$@\" > \"$CLAUDE_ARGS_FILE\"\n"
+        )
         os.chmod(self.bin_dir / "claude", 0o755)
 
     def tearDown(self):
@@ -37,6 +41,9 @@ class GatewayEntrypointE2ETests(unittest.TestCase):
                 "CLAUDE_SECURE_WRAPPER_PATH": str(self.tmpdir / "claude-secure"),
                 "ANTHROPIC_API_KEY": "test-key",
                 "CLAUDE_SANDBOX_SSH_PRIVATE_KEY": "-----BEGIN TEST-----\\nabc\\n-----END TEST-----\\n",
+                "CLAUDE_APPEND_SYSTEM_PROMPT": "Use the secure wrapper first.\\nKeep secrets in the gateway.",
+                "CLAUDE_DEFAULT_MODEL": "sonnet",
+                "CLAUDE_ARGS_FILE": str(self.args_file),
                 "MCP_GITHUB_URL": "http://mcp-github:4000",
                 "DOCKER_HOST": "tcp://claude-code-dind:2375",
                 "OVERWRITE_CONFIG": "true",
@@ -54,10 +61,32 @@ class GatewayEntrypointE2ETests(unittest.TestCase):
         settings = json.loads((self.home / ".claude" / "settings.json").read_text())
         mcp = json.loads((self.home / ".mcp.json").read_text())
         prompt = (self.home / "CLAUDE.md").read_text()
+        wrapper = self.tmpdir / "claude-secure"
         self.assertEqual(settings["env"]["DOCKER_HOST"], "tcp://claude-code-dind:2375")
         self.assertEqual(mcp["mcpServers"]["github"]["url"], "http://mcp-github:4000")
         self.assertIn("claude-code-sandbox", prompt)
+        self.assertIn("Use the secure wrapper first.", prompt)
         self.assertTrue((self.home / ".ssh" / "claude-code-sandbox").exists())
+
+        subprocess.run([str(wrapper), "hello"], check=True, cwd=ROOT, env=env, capture_output=True, text=True)
+        wrapper_args = self.args_file.read_text().splitlines()
+        self.assertIn("--model", wrapper_args)
+        self.assertIn("sonnet", wrapper_args)
+        self.assertIn("--settings", wrapper_args)
+        self.assertIn(str(self.home / ".claude" / "settings.json"), wrapper_args)
+
+        subprocess.run(
+            [str(wrapper), "--model", "opus", "hello"],
+            check=True,
+            cwd=ROOT,
+            env=env,
+            capture_output=True,
+            text=True,
+        )
+        override_args = self.args_file.read_text().splitlines()
+        self.assertEqual(override_args.count("--model"), 1)
+        self.assertIn("opus", override_args)
+        self.assertNotIn("sonnet", override_args)
 
 
 if __name__ == "__main__":

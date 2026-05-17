@@ -14,6 +14,12 @@ output_file = Path(sys.argv[2])
 def _env(name: str, default: str = "") -> str:
     return os.environ.get(name, default)
 
+def _env_text(name: str, default: str = "") -> str:
+    value = os.environ.get(name)
+    if value is None:
+        return default
+    return value.replace("\\n", "\n")
+
 def _env_json(name: str, default):
     value = os.environ.get(name)
     if value is None or value == "":
@@ -21,7 +27,7 @@ def _env_json(name: str, default):
     return json.loads(value)
 
 def _split_lines(name: str):
-    value = os.environ.get(name, "")
+    value = _env_text(name, "")
     return [line.strip() for line in value.splitlines() if line.strip()]
 
 def build_settings():
@@ -92,6 +98,9 @@ def build_claude_md(template_text: str):
     rendered = template_text
     for key, value in replacements.items():
         rendered = rendered.replace(key, value)
+    appended_prompt = _env_text("CLAUDE_APPEND_SYSTEM_PROMPT").strip()
+    if appended_prompt:
+        rendered = f"{rendered.rstrip()}\n\n{appended_prompt}\n"
     return rendered
 
 template_text = template_file.read_text()
