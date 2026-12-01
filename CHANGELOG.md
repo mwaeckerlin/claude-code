@@ -1,0 +1,2 @@
+- 2026-12-01 **0.0.1**
+    - The README states which files are available and which parts of the sandbox have yet to be implemented.
